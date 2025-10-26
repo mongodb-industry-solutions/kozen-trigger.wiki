@@ -69,7 +69,7 @@ Quick checklist:
 ### 1) Install
 Install Kozen in your project.
 ```shell
-npm install @mongodb-solution-assurance/kozen
+npm install @mongodb-solution-assurance/kozen-trigger
 ```
 Check Kozen documentation in CLI mode
 ```shell
@@ -153,6 +153,7 @@ FILE: `/home/user/.env`
 ```env
 KOZEN_LOG_LEVEL=INFO
 KOZEN_LOG_TYPE=object
+KOZEN_MODULE_LOAD=@mongodb-solution-assurance/kozen-trigger
 
 KOZEN_TRIGGER_FILE=/home/user/mytrigger.js
 KOZEN_TRIGGER_DATABASE=test
