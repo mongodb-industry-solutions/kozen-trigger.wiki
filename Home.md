@@ -36,3 +36,5 @@ For better understanding, please read the ['Get Started' section](https://github
 ---
 
 ← Previous: — | Next: [Get Started](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Get-Started) →
+
+---
