@@ -1,5 +1,7 @@
 ## 🚀 Simple Demo: Step by Step
 
+Follow these steps to install, configure, and run Kozen Triggers locally or in your environment.
+
 ### 1) Install
 
 Install Kozen in your project.
@@ -145,3 +147,7 @@ Confirm startup and see event logs when changes occur in the target collection.
 ```
 
 **Note:** These logs are produced by the native logger available as `tools.assistant.logger`, which is passed into your handlers via the `tools` parameter. The output format and verbosity are controlled by the environment variables `KOZEN_LOG_LEVEL` and `KOZEN_LOG_TYPE`; you can adjust them to other supported options as needed. Using this logger is optional you can substitute `console.log` however, the recommended approach is to use Kozen’s native logger because it is optimized for structured output, correlation via `flow`, and common operational use cases.
+
+---
+
+← Previous: [Home](Home.md) | Next: [Delegate](Delegate.md) →

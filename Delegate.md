@@ -1,4 +1,22 @@
-Parameters passed to your handlers:
+## 🧠 What is a Delegate?
+
+A delegate is a small controller module that implements functions which Kozen connects to MongoDB Change Stream events. Each handler is invoked when the corresponding event happens, with the change document and a set of helpful tools.
+
+## ⚙️ Supported handlers
+
+Handler names match MongoDB Change Stream `operationType` values. Implement only what you need:
+- `insert`, `update`, `replace`, `delete`
+- `invalidate`
+- Collection/DB metadata events (if enabled): `drop`, `rename`, `dropDatabase`, `createIndexes`, `dropIndexes`, `modify`, `shardCollection`, `refineCollectionShardKey`, etc.
+
+Catch‑all options:
+- `default(change, tools)` — called after the operation‑specific handler (if present)
+- `on(change, tools)` — alternative catch‑all signature
+
+Notes:
+- There is no "read" event in Change Streams. For CRUD‑style readability, you may add thin wrappers like `create` → `insert`, `modify` → `update`, `remove` → `delete` within your own delegate.
+
+### Parameters your handlers receive:
 - change: A MongoDB Change Stream document describing what happened.
   - Common fields:
     - `operationType`: 'insert' | 'update' | 'delete' | 'replace' | ...
@@ -27,7 +45,16 @@ How handler resolution works:
 - Errors in handlers are caught and logged; the stream continues running.
 
 
-CommunJs format
+## 🧩 CommonJS vs ESM: how Kozen resolves delegates
+
+Kozen supports both module systems transparently:
+- Projects with `package.json` `{ "type": "module" }` are treated as ESM and loaded via dynamic `import()`.
+- Otherwise, Kozen uses `require()` (CommonJS).
+- Named exports are matched by event name (`insert`, `update`, ...). If a default export exists, it is treated as a catch‑all (`default`).
+
+This means you can author delegates in either syntax without extra configuration.
+
+CommonJS format
 
 ```js
 /**
@@ -96,7 +123,6 @@ module.exports = {
 
 ESM standard
 ```js
-
 /**
  * Catch: Update Event
  */
@@ -153,3 +179,18 @@ export default function (change, tools) {
   });
 }
 ```
+
+
+File: package.json
+```json
+{
+  "type": "module",
+  "dependencies": {
+    "@mongodb-solution-assurance/kozen-trigger": "^1.0.3"
+  }
+}
+```
+
+---
+
+← Previous: [Get Started](Get-Started.md) | Next: [Config](Config.md) →
