@@ -193,4 +193,4 @@ File: package.json
 
 ---
 
-← Previous: [Get Started](Get-Started.md) | Next: [Config](Config.md) →
+← Previous: [Get Started](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Get-Started) | Next: [Config](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Config) →

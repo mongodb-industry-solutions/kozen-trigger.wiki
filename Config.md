@@ -37,4 +37,4 @@ Best practices:
 
 ---
 
-← Previous: [Delegate](Delegate.md) | Next: [Home](Home.md) →
+← Previous: [Delegate](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Delegate) | Next: [Home](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Home) →

@@ -9,7 +9,7 @@ Kozen can run MongoDB Change Stream based triggers on your own infrastructure. I
 Atlas context: MongoDB Atlas provides a fully managed Triggers service. Kozen offers a similar capability you can run anywhere (local, on‑premises, cloud), while keeping your logic in a single, easy‑to‑maintain JS file.
 
 Basic → Advanced overview:
-- Basic: install Kozen, point to your `.env`, and use the example [Delegate](Delegate.md).
+- Basic: install Kozen, point to your `.env`, and use the example [Delegate](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Delegate).
 - Intermediate: learn how Kozen routes events and how to configure environment variables safely.
 - Advanced: adopt best practices for idempotency, security, performance, and operations.
 
@@ -22,9 +22,9 @@ Basic → Advanced overview:
 For better understanding, please read the ['Get Started' section](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Get-Started)
 
 ## 🧭 Where to go next
-- Get going fast: [Get Started](Get-Started.md)
-- Learn how handlers work: [Delegate](Delegate.md)
-- Configure everything via env vars: [Config](Config.md)
+- Get going fast: [Get Started](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Get-Started)
+- Learn how handlers work: [Delegate](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Delegate)
+- Configure everything via env vars: [Config](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Config)
 
 ## 📖 References
 - [What are Database Triggers?](https://www.mongodb.com/resources/products/capabilities/database-triggers)
@@ -35,4 +35,4 @@ For better understanding, please read the ['Get Started' section](https://github
 
 ---
 
-← Previous: — | Next: [Get Started](Get-Started.md) →
+← Previous: — | Next: [Get Started](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Get-Started) →
