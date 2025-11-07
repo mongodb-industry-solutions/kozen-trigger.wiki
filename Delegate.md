@@ -75,7 +75,7 @@ The `tools` parameter is what makes delegates powerful. It exposes the Kozen Inv
 
 In practice, a delegate can call other Kozen modules, schedule jobs, or reuse domain services without worrying about relative paths or Node resolution edge cases. The container also caches dependencies, which improves runtime performance compared with re-importing libraries in every handler.
 
-## 🔌 Module Systems Simplified
+## 🧩 Module Systems Simplified
 
 Node.js supports two module systems:
 - **CommonJS (CJS)** uses `require()` and `module.exports`. It loads modules synchronously and has been the default for Node since the beginning.
@@ -93,6 +93,8 @@ Kozen follows Node's conventions so it can load either format transparently:
 This logic gives you the flexibility to ship delegates as `.mjs`, `.cjs`, plain `.js` with a matching `package.json`, or even override the mode per deployment without refactoring your code.
 
 ### CommonJS example
+
+Use this pattern when your delegate lives in a CommonJS project (for example, legacy Node.js apps or tooling that still relies on `require`).
 
 ```js
 async function insert(change, tools) {
@@ -124,6 +126,8 @@ module.exports = {
 
 ### ESM example
 
+Reach for this variant when your project already opts into ESM through `.mjs` files or `"type": "module"`; it mirrors the CommonJS logic but with native `import`/`export` semantics.
+
 ```js
 export async function insert(change, tools) {
   const { assistant, dbName, collectionName } = tools;
@@ -147,7 +151,11 @@ export default function handleAny(change, tools) {
 }
 ```
 
-File: package.json
+### Package configuration example
+
+When you keep your delegate alongside application code, a minimal `package.json` describing the module type is often the cleanest solution. Kozen reads this metadata and loads the file with the right semantics—nothing else is required.
+
+**File**: `package.json`
 ```json
 {
   "type": "module",
