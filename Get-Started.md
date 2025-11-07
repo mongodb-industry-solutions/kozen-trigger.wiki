@@ -2,7 +2,7 @@
 
 Follow these steps to install, configure, and run Kozen Triggers locally or in your environment.
 
-### 1) Install
+### 📥 1. Install
 
 Install Kozen in your project.
 
@@ -22,9 +22,9 @@ Check Trigger Tool documentation within Kozen
 npx kozen --action=trigger:help
 ```
 
-### 2) Create the trigger delegate
+### 🤖 2. Create the delegate
 
-Create a delegate file exporting handlers. Kozen calls the operation-specific handler (e.g., `update`) and then the catch‑all (`default`), if present.
+Create a trigger delegate file exporting handlers. Kozen calls the operation-specific handler (e.g., `update`) and then the catch‑all (`default`), if present.
 
 FILE: `/home/user/mytrigger.js`
 
@@ -50,7 +50,7 @@ For better understanding, please read the ['Delegate' section](https://github.co
 
 **Note:** Your trigger file only needs to export the functions for the operations you want to handle (e.g., `insert`, `update`, `delete`, `replace`, etc.). The example shows a `default` handler to capture all events, while `update` is invoked only when `change.operationType === 'update'`. By naming your exports to match MongoDB operation types, you get native filtering without writing a switch‑case or multiple conditionals in a single global handler.
 
-### 3) Create the environment file
+### 📝 3. Create the env file
 
 Provide connection details and the path to your delegate file.
 
@@ -71,7 +71,7 @@ KOZEN_TRIGGER_URI=mongodb+srv://user:pass@cluster0.mongodb.net/test?retryWrites=
 
 For better understanding, please read the ['Config' section](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Config)
 
-### 4) Start the service
+### 🧑‍💻 4. Start the service
 
 Start Kozen with your environment file. This launches the change stream watcher.
 
@@ -81,7 +81,7 @@ npx kozen --action=trigger:start --envFile=/home/user/.env
 
 **Note:** Include the parameter `--envFile=/home/user/.env` only if you want to load local environment variables. If all variables are already set in the global environment, this option is not required.
 
-### 5) Observe logs
+### 🔍 5. Observe logs
 
 Confirm startup and see event logs when changes occur in the target collection.
 
