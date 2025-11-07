@@ -38,3 +38,5 @@ Best practices:
 ---
 
 ← Previous: [Delegate](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Delegate) | Next: [Home](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Home) →
+
+---

@@ -151,3 +151,5 @@ Confirm startup and see event logs when changes occur in the target collection.
 ---
 
 ← Previous: [Home](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Home) | Next: [Delegate](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Delegate) →
+
+---
