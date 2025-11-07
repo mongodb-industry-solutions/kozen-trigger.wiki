@@ -1,29 +1,52 @@
-## 🧠 What is a Delegate?
+﻿## 🧠 Delegate Overview
 
-A delegate is a small controller module that implements functions which Kozen connects to MongoDB Change Stream events. Each handler is invoked when the corresponding event happens, with the change document and a set of helpful tools.
+Delegates are the controllers that Kozen binds to MongoDB Change Streams. Each delegate is a JavaScript module where every exported function maps to a database event. Kozen invokes those functions for you, injecting the change document and a toolkit so you can focus on business logic instead of plumbing.
 
-## ⚙️ Supported handlers
+With a delegate you can enrich documents, enforce custom validation, call external services, coordinate multi-collection workflows, or orchestrate downstream systems without leaving MongoDB. Because the delegate is just code, you can version it, test it, and ship it alongside the rest of your application.
 
-Handler names match MongoDB Change Stream `operationType` values. Implement only what you need:
+## 🛠️ Event Handlers
+
+Kozen matches exported function names with MongoDB Change Stream `operationType` values. Implement only the handlers you need:
 - `insert`, `update`, `replace`, `delete`
 - `invalidate`
-- Collection/DB metadata events (if enabled): `drop`, `rename`, `dropDatabase`, `createIndexes`, `dropIndexes`, `modify`, `shardCollection`, `refineCollectionShardKey`, etc.
+- Metadata events if enabled on your deployment: `drop`, `rename`, `dropDatabase`, `createIndexes`, `dropIndexes`, `modify`, `shardCollection`, `refineCollectionShardKey`, and more.
 
-Catch‑all options:
-- `default(change, tools)` — called after the operation‑specific handler (if present)
-- `on(change, tools)` — alternative catch‑all signature
+Catch-all options let you run shared logic:
+- `default(change, tools)` runs after the specific handler.
+- `on(change, tools)` is an alias if you prefer a more semantic name.
 
-Notes:
-- There is no "read" event in Change Streams. For CRUD‑style readability, you may add thin wrappers like `create` → `insert`, `modify` → `update`, `remove` → `delete` within your own delegate.
+You can also expose friendly aliases such as `create` → `insert`, `modify` → `update`, or `remove` → `delete` inside your delegate to communicate intent to teammates.
 
-### Parameters your handlers receive:
-- change: A MongoDB Change Stream document describing what happened.
-  - Common fields:
-    - `operationType`: 'insert' | 'update' | 'delete' | 'replace' | ...
-    - `ns`: `{ db, coll }` (namespace)
-    - `documentKey`: identifier of the affected document (e.g., `{ _id: ... }`)
-    - For updates: `updateDescription` including `updatedFields`, `removedFields`, `truncatedArrays`
-- tools: Runtime helpers provided by Kozen so your handler can log and interact with the database safely and consistently.
+### Example: minimal ESM delegate
+
+```js
+export async function insert(change, tools) {
+  const { assistant, dbName, collectionName } = tools;
+
+  assistant?.logger?.info({
+    flow: tools.flow,
+    message: "Document inserted",
+    data: {
+      database: dbName,
+      collection: collectionName,
+      document: change.fullDocument,
+    },
+  });
+}
+
+export default function on(change, tools) {
+  tools.assistant?.logger?.debug({
+    flow: tools.flow,
+    message: `Handled ${change.operationType}`,
+  });
+}
+```
+
+## 🧾 Handler Inputs
+
+Every handler receives two parameters that stay consistent across events:
+- `change`: the MongoDB Change Stream document describing what happened. It contains `operationType`, namespace information (`ns.db`, `ns.coll`), `documentKey`, and for updates the `updateDescription` (`updatedFields`, `removedFields`, `truncatedArrays`).
+- `tools`: helpers provided by Kozen so your handler can log, trace, and interact with MongoDB without manual setup.
 
 ```ts
 // Tools your handler receives from Kozen
@@ -38,148 +61,91 @@ export interface ITriggerTools {
 }
 ```
 
-How handler resolution works:
-- Kozen finds an operation‑specific function by name from your delegate (e.g., `insert`, `update`, `delete`, `replace`).
-- Kozen also calls a catch‑all handler if present: `on` or `default`.
-- If no appropriate handler exists, Kozen logs a warning and skips the event.
-- Errors in handlers are caught and logged; the stream continues running.
+Kozen resolves the right handler with these rules:
+- It calls the operation-specific export (`insert`, `update`, and so on) when present.
+- It then runs `default` or `on` for shared logic.
+- Missing handlers are skipped gracefully, and runtime errors are captured so the stream keeps running.
 
+## 🔧 Power of Kozen Tools
 
-## 🧩 CommonJS vs ESM: how Kozen resolves delegates
+The `tools` parameter is what makes delegates powerful. It exposes the Kozen Inversion of Control (IoC) container through `assistant`, giving you native dependency injection and access to every module you configured Kozen to load. That means:
+- You can resolve shared services (HTTP clients, queues, analytics, custom SDKs) from the container instead of hand-writing imports.
+- Kozen keeps module instantiation consistent, avoiding circular dependencies and reducing cold-start times.
+- Logging, tracing, and configuration share the same context (`flow`, `assistant.logger`, typed settings), so handlers stay small and testable.
 
-Kozen supports both module systems transparently:
-- Projects with `package.json` `{ "type": "module" }` are treated as ESM and loaded via dynamic `import()`.
-- Otherwise, Kozen uses `require()` (CommonJS).
-- Named exports are matched by event name (`insert`, `update`, ...). If a default export exists, it is treated as a catch‑all (`default`).
+In practice, a delegate can call other Kozen modules, schedule jobs, or reuse domain services without worrying about relative paths or Node resolution edge cases. The container also caches dependencies, which improves runtime performance compared with re-importing libraries in every handler.
 
-This means you can author delegates in either syntax without extra configuration.
+## 🔌 Module Systems Simplified
 
-CommonJS format
+Node.js supports two module systems:
+- **CommonJS (CJS)** uses `require()` and `module.exports`. It loads modules synchronously and has been the default for Node since the beginning.
+- **ECMAScript Modules (ESM)** use `import`/`export`, enable top-level `await`, and enforce static dependency graphs. Files typically end with `.mjs`, or you enable them via `"type": "module"` in `package.json`.
+
+### How Kozen loads delegates
+
+Kozen follows Node's conventions so it can load either format transparently:
+
+1. If your delegate path ends with `.mjs`, Kozen treats it as ESM. If it ends with `.cjs`, it treats it as CommonJS.
+2. When the file ends with `.js`, Kozen walks up the directory tree to find the nearest `package.json` and inspects its `type` property. Supported values are `"module"` (ESM) and `"commonjs"` (CJS). If the property is missing, Node defaults to CommonJS.
+3. Local installations typically have `package.json` available, while global installations might not. In those cases Kozen falls back to Node's default unless you override it.
+4. You can override detection explicitly with the environment variable `KOZEN_TRIGGER_DELEGATE_TYPE=commonjs` (or from the CLI `--delegateType=commonjs`). Accepted values are `esm`, `mjs`, `module`, `commonjs`, and `cjs`. Kozen groups `commonjs` and `cjs` as CommonJS, and treats the rest as ESM.
+
+This logic gives you the flexibility to ship delegates as `.mjs`, `.cjs`, plain `.js` with a matching `package.json`, or even override the mode per deployment without refactoring your code.
+
+### CommonJS example
 
 ```js
-/**
- * Catch: Update Event
- */
-async function update(change, tools) {
-  const { collection, assistant, flow } = tools;
+async function insert(change, tools) {
+  const { assistant, dbName, collectionName } = tools;
 
-  // Log the change event using the tools' logger if available
   assistant?.logger?.info({
-    flow,
-    message: "Change detected:",
-    data: {
-      ns: change.ns,
-      operationType: change.operationType,
-      documentKey: change.documentKey,
-      updatedFields: change?.updateDescription?.updatedFields,
-      removedFields: change?.updateDescription?.removedFields,
-      truncatedArrays: change?.updateDescription?.truncatedArrays,
-    },
-  });
-
-  // Fetch the updated full document
-  const updatedDoc = await collection.findOne(change.documentKey);
-
-  // Add extra fields or validate the data
-  if (updatedDoc) {
-    // Example of adding a new field
-    updatedDoc.extraField = "Added by Kozen Trigger";
-
-    // Update the collection with the new fields
-    await collection.updateOne(change.documentKey, { $set: updatedDoc });
-  }
-
-  // Log the updated document using the tool's logger if available
-  assistant?.logger?.info({
-    flow,
-    message: "Updated document",
-    data: updatedDoc,
-  });
-}
-
-/**
- * Catch: All Events
- */
-function handleChange(change, tools) {
-  tools.assistant?.logger?.info({
     flow: tools.flow,
-    message: "Global change detected:",
+    message: "Document inserted",
     data: {
-      operationType: change.operationType,
-      database: tools.dbName,
-      collection: tools.collectionName,
-      documentKey: change.documentKey,
+      database: dbName,
+      collection: collectionName,
+      document: change.fullDocument,
     },
   });
 }
 
-// Export the functions using CommonJS syntax
+function handleAny(change, tools) {
+  tools.assistant?.logger?.debug({
+    flow: tools.flow,
+    message: `Handled ${change.operationType}`,
+  });
+}
+
 module.exports = {
-  update,
-  handleChange,
+  insert,
+  on: handleAny,
 };
 ```
 
+### ESM example
 
-ESM standard
 ```js
-/**
- * Catch: Update Event
- */
-export async function update(change, tools) {
-  const { collection, assistant, flow } = tools;
+export async function insert(change, tools) {
+  const { assistant, dbName, collectionName } = tools;
 
-  // Log the change event using the tools' logger if available
   assistant?.logger?.info({
-    flow,
-    message: "Change detected:",
+    flow: tools.flow,
+    message: "Document inserted",
     data: {
-      ns: change.ns,
-      operationType: change.operationType,
-      documentKey: change.documentKey,
-      updatedFields: change?.updateDescription?.updatedFields,
-      removedFields: change?.updateDescription?.removedFields,
-      truncatedArrays: change?.updateDescription?.truncatedArrays,
+      database: dbName,
+      collection: collectionName,
+      document: change.fullDocument,
     },
-  });
-
-  // Fetch the updated full document
-  const updatedDoc = await collection.findOne(change.documentKey);
-
-  // Add extra fields or validate the data
-  if (updatedDoc) {
-    // Example of adding a new field
-    updatedDoc.extraField = "Added by Kozen Trigger";
-
-    // Update the collection with the new fields
-    await collection.updateOne(change.documentKey, { $set: updatedDoc });
-  }
-
-  // Log the updated document using the tool's logger if available
-  assistant?.logger?.info({
-    flow,
-    message: "Updated document",
-    data: updatedDoc,
   });
 }
 
-/**
- * Catch: All Events
- */
-export default function (change, tools) {
-  tools.assistant?.logger?.info({
+export default function handleAny(change, tools) {
+  tools.assistant?.logger?.debug({
     flow: tools.flow,
-    message: "Global change detected:",
-    data: {
-      operationType: change.operationType,
-      database: tools.dbName,
-      collection: tools.collectionName,
-      documentKey: change.documentKey,
-    },
+    message: `Handled ${change.operationType}`,
   });
 }
 ```
-
 
 File: package.json
 ```json
