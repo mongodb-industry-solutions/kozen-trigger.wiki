@@ -46,6 +46,8 @@ export default function (change, tools) {
 }
 ```
 
+For better understanding, please read the ['Delegate' section](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Delegate)
+
 **Note:** Your trigger file only needs to export the functions for the operations you want to handle (e.g., `insert`, `update`, `delete`, `replace`, etc.). The example shows a `default` handler to capture all events, while `update` is invoked only when `change.operationType === 'update'`. By naming your exports to match MongoDB operation types, you get native filtering without writing a switch‑case or multiple conditionals in a single global handler.
 
 ### 3) Create the environment file
@@ -66,6 +68,8 @@ KOZEN_TRIGGER_URI=mongodb+srv://user:pass@cluster0.mongodb.net/test?retryWrites=
 ```
 
 **Note:** This file is a convenient way to load local environment variables for Kozen without modifying your system configuration. If you prefer, you can define the same variables at the operating system level, and this file will not be required.
+
+For better understanding, please read the ['Config' section](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Config)
 
 ### 4) Start the service
 
