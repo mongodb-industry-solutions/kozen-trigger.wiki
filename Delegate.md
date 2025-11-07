@@ -153,7 +153,7 @@ export default function handleAny(change, tools) {
 
 ### Package configuration example
 
-When you keep your delegate alongside application code, a minimal `package.json` describing the module type is often the cleanest solution. Kozen reads this metadata and loads the file with the right semantics—nothing else is required.
+When you keep your delegate alongside application code, a minimal `package.json` describing the module type is often the cleanest solution. Kozen reads this metadata and loads the file with the right semantics nothing else is required. 
 
 **File**: `package.json`
 ```json
@@ -164,6 +164,9 @@ When you keep your delegate alongside application code, a minimal `package.json`
   }
 }
 ```
+
+Bear in mind that traversing directories to find the nearest `package.json` has a cost: it is acceptable for a single file, but at scale or when startup latency matters, rely on the alternatives above (explicit extensions, the `KOZEN_TRIGGER_DELEGATE_TYPE` variable, or the `--delegateType` CLI flag).
+
 
 ---
 
