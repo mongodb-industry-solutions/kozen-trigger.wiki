@@ -22,7 +22,7 @@ Basic → Advanced overview:
 
 For better understanding, please read the 'Get Started' section
 
-## References
+## 📖 References
 - [What are Database Triggers?](https://www.mongodb.com/resources/products/capabilities/database-triggers)
 - [MongoDB University](https://learn.mongodb.com/)
 - [MongoDB University: Intro to MongoDB Change Streams](https://learn.mongodb.com/courses/intro-to-mongodb-change-streams)
