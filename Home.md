@@ -17,7 +17,7 @@ Basic → Advanced overview:
 - Install Kozen.
 - Write the delegate with `insert`/`update`/`delete`/`replace` and optional `on`/`default`.
 - Fill `.env` with `KOZEN_TRIGGER_*` settings.
-- Start the service (see step 2 below) and verify logs.
+- Start the service and verify logs.
 
 For better understanding, please read the ['Get Started' section](https://github.com/mongodb-industry-solutions/kozen-trigger/wiki/Get-Started)
 
