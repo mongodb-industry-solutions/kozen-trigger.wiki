@@ -28,7 +28,9 @@ For better understanding, please read the ['Get Started' section](https://github
 
 ## 📖 References
 - [Kozen Triggers through DeepWiki](https://deepwiki.com/mongodb-industry-solutions/kozen-trigger/1-overview)
-- [Kozen Full Documentation](https://github.com/mongodb-industry-solutions/kozen-engine/wiki)
+- [Disclaimer and Usage Policy](https://github.com/mongodb-industry-solutions/kozen-engine/wiki/POLICY)
+- [How to Contribute to Kozen Ecosystem](https://github.com/mongodb-industry-solutions/kozen-engine/wiki/Contribute)
+- [Official Kozen Documentation](https://github.com/mongodb-industry-solutions/kozen-engine/wiki)
 - [What are Database Triggers?](https://www.mongodb.com/resources/products/capabilities/database-triggers)
 - [MongoDB University](https://learn.mongodb.com/)
 - [MongoDB University: Intro to MongoDB Change Streams](https://learn.mongodb.com/courses/intro-to-mongodb-change-streams)

@@ -22,7 +22,7 @@ KOZEN_TRIGGER_FILE=/home/ec2-user/oto/mytrigger.mjs
 
 KOZEN_LOG_LEVEL=INFO
 KOZEN_LOG_TYPE=object
-KOZEN_MODULE_LOAD=@mongodb-solution-assurance/kozen-trigger
+KOZEN_MODULE_LOAD=@kozen/trigger
 
 MDB_URI=mongodb://<user>:<pass>@<cluster>:<port>?authMechanism=SCRAM-SHA-256&tls=false&directConnection=true
 ```

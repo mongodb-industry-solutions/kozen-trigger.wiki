@@ -160,7 +160,7 @@ When you keep your delegate alongside application code, a minimal `package.json`
 {
   "type": "module",
   "dependencies": {
-    "@mongodb-solution-assurance/kozen-trigger": "^1.0.3"
+    "@kozen/trigger": "^1.0.3"
   }
 }
 ```
